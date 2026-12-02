@@ -1,0 +1,7 @@
+Coloca aqui el contenido del wallet de Oracle Autonomous Database
+(cwallet.sso, ewallet.p12, tnsnames.ora, sqlnet.ora, ojdbc.properties, ...).
+
+En credentials.properties pon en db.name el alias de tnsnames.ora que quieras usar
+(por ejemplo  barberia_high) y el usuario/contrasena de la base.
+
+Si usas Oracle local (XE) no necesitas wallet: llena db.url en credentials.properties.

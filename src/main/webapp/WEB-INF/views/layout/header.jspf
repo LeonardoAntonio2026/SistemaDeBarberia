@@ -1,0 +1,105 @@
+<%-- Encabezado comun (equivale a UI.shell / authLayout del prototipo).
+     Una pagina de acceso pone antes: c:set var="modoAuth" value="${true}" --%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="ruta" value="${requestScope['javax.servlet.forward.servlet_path']}"/>
+<c:set var="yo" value="${sessionScope.usuario}"/>
+<c:set var="anio" value="<%= java.time.Year.now().getValue() %>"/>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><c:out value="${titulo}"/> · <c:out value="${applicationScope.appNombre}"/></title>
+  <link rel="icon" href="${ctx}/assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="${ctx}/assets/css/styles.css">
+  <link rel="stylesheet" href="${ctx}/assets/css/servidor.css">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('nogal_theme') || 'light'; } catch (e) { }</script>
+</head>
+<body>
+<c:choose>
+<c:when test="${modoAuth}">
+<div class="auth">
+  <aside class="auth-side">
+    <img src="${ctx}/assets/img/logo.png" alt="Barbería Nogal" class="auth-logo">
+    <h2 class="auth-tag">Tu próximo corte, a un clic.</h2>
+    <small class="auth-foot">© ${anio} Barbería · Sistema gestor de citas</small>
+  </aside>
+  <section class="auth-main">
+    <img src="${ctx}/assets/img/logo.png" alt="" class="auth-logo-sm">
+    <div class="card auth-card">
+</c:when>
+<c:otherwise>
+<c:set var="rol" value="${empty yo ? 'publico' : yo.rol.nombre}"/>
+<header class="topbar-wrap">
+  <div class="topbar">
+    <div class="tb-left">
+      <a href="${ctx}${empty yo ? '/inicio' : '/'}" class="tb-logo"><img src="${ctx}/assets/img/logo.png" alt="Barbería Nogal"></a>
+      <c:if test="${rol eq 'BARBERO' or rol eq 'ADMIN'}">
+        <button class="icon-btn" data-act="theme" title="Cambiar tema"><span class="theme-ic-sun"><ui:icon n="sun"/></span><span class="theme-ic-moon"><ui:icon n="moon"/></span></button>
+      </c:if>
+    </div>
+    <nav class="tb-nav" id="tbNav">
+      <c:choose>
+        <c:when test="${rol eq 'ADMIN'}">
+          <a href="${ctx}/admin/citas" class="${fn:startsWith(ruta, '/admin/citas') ? 'active' : ''}">Citas</a>
+          <a href="${ctx}/admin/usuarios" class="${fn:startsWith(ruta, '/admin/usuarios') ? 'active' : ''}">Usuarios</a>
+          <a href="${ctx}/admin/servicios" class="${fn:startsWith(ruta, '/admin/servicios') ? 'active' : ''}">Servicios</a>
+          <a href="${ctx}/admin/horarios" class="${fn:startsWith(ruta, '/admin/horarios') ? 'active' : ''}">Horarios</a>
+          <a href="${ctx}/admin/bloqueos" class="${fn:startsWith(ruta, '/admin/bloqueos') ? 'active' : ''}">Bloqueos</a>
+        </c:when>
+        <c:when test="${rol eq 'BARBERO'}">
+          <a href="${ctx}/barbero/agenda" class="${fn:startsWith(ruta, '/barbero/agenda') or fn:startsWith(ruta, '/barbero/cita') ? 'active' : ''}">Mi agenda</a>
+          <a href="${ctx}/barbero/horario" class="${fn:startsWith(ruta, '/barbero/horario') ? 'active' : ''}">Mi horario</a>
+        </c:when>
+        <c:otherwise>
+          <a href="${ctx}/inicio#servicios">Servicios</a>
+          <a href="${ctx}/inicio#barberos">Barberos</a>
+          <a href="${ctx}/inicio#precios">Precios</a>
+          <a href="${ctx}/inicio#contacto">Contacto</a>
+          <c:if test="${rol eq 'CLIENTE'}">
+            <a href="${ctx}/cliente/citas" class="${fn:startsWith(ruta, '/cliente/citas') ? 'active' : ''}">Mis citas</a>
+          </c:if>
+        </c:otherwise>
+      </c:choose>
+    </nav>
+    <div class="tb-right">
+      <c:choose>
+        <c:when test="${empty yo}">
+          <a class="btn btn-ghost btn-sm hide-sm" href="${ctx}/login">Iniciar sesión</a><a class="btn btn-primary btn-sm" href="${ctx}/login">Agendar cita</a>
+        </c:when>
+        <c:when test="${rol eq 'CLIENTE'}">
+          <a class="btn btn-primary btn-sm" href="${ctx}/cliente/agendar">Agendar cita</a>
+          <form method="post" action="${ctx}/logout" class="inline-form" data-sin-carga>
+            <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+            <button class="icon-btn" title="Cerrar sesión"><ui:icon n="logout"/></button>
+          </form>
+        </c:when>
+        <c:otherwise>
+          <a class="who" href="${ctx}/perfil" title="Mi cuenta"><span class="avatar"><c:out value="${yo.iniciales}"/></span><span class="who-txt"><b><c:out value="${yo.nombre}"/></b><small>${yo.rol.etiqueta}</small></span></a>
+          <span class="vsep"></span>
+          <form method="post" action="${ctx}/logout" class="inline-form" data-sin-carga>
+            <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+            <button class="link-btn"><ui:icon n="logout"/><span class="hide-sm">Salir</span></button>
+          </form>
+        </c:otherwise>
+      </c:choose>
+      <button class="icon-btn show-sm" data-act="menu" title="Menú"><ui:icon n="menu"/></button>
+    </div>
+  </div>
+</header>
+<main class="page">
+<c:if test="${not empty sessionScope.flash and not empty sessionScope.flash.detalles}">
+  <div class="banner orange" style="margin:0 0 16px"><b><c:out value="${sessionScope.flash.texto}"/></b>
+    <ul class="conf-list">
+      <c:forEach items="${sessionScope.flash.detalles}" var="d">
+        <li><c:choose><c:when test="${not empty d.citaId and rol eq 'ADMIN'}"><a class="link" href="${ctx}/admin/citas?id=${d.citaId}"><c:out value="${d.enlace}"/></a></c:when><c:otherwise><c:out value="${d.enlace}"/></c:otherwise></c:choose> — <c:out value="${d.texto}"/></li>
+      </c:forEach>
+    </ul>
+  </div>
+  <c:remove var="flash" scope="session"/>
+</c:if>
+</c:otherwise>
+</c:choose>

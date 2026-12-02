@@ -1,0 +1,8 @@
+<%-- Bloques de una columna de la agenda. Requiere la variable col (AgendaColumna). --%>
+<c:forEach items="${col.eventos}" var="ev">
+  <c:choose>
+    <c:when test="${not empty ev.citaId}"><a href="${ctx}/barbero/cita?id=${ev.citaId}" class="ev ${ev.clase}" style="${ev.estilo}" title="${fn:escapeXml(ev.tooltip)}"><b><c:out value="${ev.titulo}"/></b><small><c:out value="${ev.sub}"/></small></a></c:when>
+    <c:otherwise><div class="ev ${ev.clase}" style="${ev.estilo}"><c:if test="${not empty ev.titulo}"><b><c:out value="${ev.titulo}"/></b></c:if><small><c:out value="${ev.sub}"/></small><c:if test="${ev.candado}"><span class="ev-lock"><ui:icon n="lock"/></span></c:if></div></c:otherwise>
+  </c:choose>
+</c:forEach>
+<c:if test="${not empty col.ahoraTop}"><div class="now-line" style="top:${col.ahoraTop}px"></div></c:if>

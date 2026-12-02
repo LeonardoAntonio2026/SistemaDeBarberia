@@ -1,0 +1,28 @@
+<%-- Paginador del prototipo (UI.pager). Requiere: pagina (Pagina) y qs (parametros extra, empezando con &) --%>
+<c:set var="tp" value="${pagina.totalPaginas}"/>
+<c:set var="pp" value="${pagina.numero}"/>
+<c:choose>
+  <c:when test="${tp <= 1}">
+    <c:if test="${pagina.total > 0}"><div class="pager"><span class="muted sm">${pagina.total} resultado${pagina.total == 1 ? '' : 's'}</span></div></c:if>
+  </c:when>
+  <c:otherwise>
+    <div class="pager"><span class="muted sm">${pagina.total} resultados</span><div class="pg-btns">
+      <c:choose>
+        <c:when test="${pp > 1}"><a class="pg" href="?page=${pp - 1}${qs}" aria-label="Anterior"><ui:icon n="left"/></a></c:when>
+        <c:otherwise><button class="pg" disabled data-off aria-label="Anterior"><ui:icon n="left"/></button></c:otherwise>
+      </c:choose>
+      <c:set var="ultimo" value="0"/>
+      <c:forEach begin="1" end="${tp}" var="i">
+        <c:if test="${tp <= 7 or i == 1 or i == tp or (i - pp <= 1 and pp - i <= 1)}">
+          <c:if test="${i - ultimo > 1}"><span class="pg-gap">…</span></c:if>
+          <a class="pg ${i == pp ? 'on' : ''}" href="?page=${i}${qs}">${i}</a>
+          <c:set var="ultimo" value="${i}"/>
+        </c:if>
+      </c:forEach>
+      <c:choose>
+        <c:when test="${pp < tp}"><a class="pg" href="?page=${pp + 1}${qs}" aria-label="Siguiente"><ui:icon n="right"/></a></c:when>
+        <c:otherwise><button class="pg" disabled data-off aria-label="Siguiente"><ui:icon n="right"/></button></c:otherwise>
+      </c:choose>
+    </div></div>
+  </c:otherwise>
+</c:choose>

@@ -1,0 +1,7 @@
+target/
+out/
+.idea/
+*.iml
+
+src/main/resources/wallet/*
+!src/main/resources/wallet/LEEME.txt

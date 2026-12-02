@@ -1,0 +1,24 @@
+<c:choose>
+<c:when test="${modoAuth}">
+    </div>
+  </section>
+</div>
+</c:when>
+<c:otherwise>
+</main>
+<footer class="app-foot">© ${anio} Barbería Nogal · Sistema gestor de citas</footer>
+</c:otherwise>
+</c:choose>
+<%-- Mensaje pendiente: se muestra como toast --%>
+<c:if test="${not empty sessionScope.flash}">
+  <div id="flash" hidden data-tipo="${sessionScope.flash.tipo}" data-texto="${fn:escapeXml(sessionScope.flash.texto)}"></div>
+  <c:remove var="flash" scope="session"/>
+</c:if>
+<%-- Errores de formulario fuera de las pantallas de acceso: tambien como toast --%>
+<c:if test="${not modoAuth and not empty requestScope.error}">
+  <div id="flash2" hidden data-tipo="error" data-texto="${fn:escapeXml(requestScope.error)}"></div>
+</c:if>
+<div id="loader"><div class="spinner"></div></div>
+<script src="${ctx}/assets/js/app.js"></script>
+</body>
+</html>
