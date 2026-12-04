@@ -39,8 +39,8 @@
               </form>
             </c:when>
             <c:otherwise>
-              <button class="btn btn-primary btn-block" type="button" data-toast="${motivoBloqueo}">Atendida</button>
-              <button class="btn btn-outline btn-block" type="button" data-toast="${motivoBloqueo}">No asistió</button>
+              <button class="btn btn-primary btn-block" type="button" aria-disabled="true" data-toast="${motivoBloqueo}">Atendida</button>
+              <button class="btn btn-outline btn-block" type="button" aria-disabled="true" data-toast="${motivoBloqueo}">No asistió</button>
             </c:otherwise>
           </c:choose>
           <c:if test="${not iniciada}"><div class="note"><ui:icon n="info"/><span>Aún no llega la hora de inicio de esta cita.</span></div></c:if>

@@ -15,9 +15,9 @@ import java.util.Set;
 import mx.edu.utez.barberia.service.EmailService;
 import mx.edu.utez.barberia.util.PasswordUtil;
 
-import javax.servlet.ServletContextEvent;
-import javax.servlet.ServletContextListener;
-import javax.servlet.annotation.WebListener;
+import jakarta.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextListener;
+import jakarta.servlet.annotation.WebListener;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;

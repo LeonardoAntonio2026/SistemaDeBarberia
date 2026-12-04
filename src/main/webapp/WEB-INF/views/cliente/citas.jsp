@@ -36,8 +36,8 @@
                   </form>
                 </c:when>
                 <c:otherwise>
-                  <button class="btn btn-ghost btn-sm" type="button" data-toast="Ya no es posible reprogramar esta cita" data-toast-tipo="error">Reprogramar</button>
-                  <button class="btn btn-danger btn-sm" type="button" data-toast="Ya no es posible cancelar esta cita" data-toast-tipo="error">Cancelar</button>
+                  <button class="btn btn-ghost btn-sm" type="button" aria-disabled="true" data-toast="Ya no es posible reprogramar esta cita: faltan menos de 2 horas" data-toast-tipo="error">Reprogramar</button>
+                  <button class="btn btn-danger btn-sm" type="button" aria-disabled="true" data-toast="Ya no es posible cancelar esta cita: faltan menos de 2 horas" data-toast-tipo="error">Cancelar</button>
                 </c:otherwise>
               </c:choose>
             </div>

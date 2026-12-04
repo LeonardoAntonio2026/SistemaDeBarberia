@@ -4,7 +4,7 @@
     {
       "name": "barberia-tomcat-prueba",
       "runtimeExecutable": "cmd",
-      "runtimeArgs": ["/c", "C:\\Users\\PC\\AppData\\Local\\Temp\\claude\\3fe1186005d2727c\\3270d2d6-d4ab-40d3-bebe-342cc8f66053\\scratchpad\\run-tomcat.cmd"],
+      "runtimeArgs": ["/c", "C:\\Users\\PC\\AppData\\Local\\Temp\\claude\\09bbb8762aac7e17\\3270d2d6-d4ab-40d3-bebe-342cc8f66053\\scratchpad\\run-tomcat.cmd"],
       "port": 8090
     }
   ]

@@ -10,7 +10,7 @@
       <c:if test="${puedeResultado}"><button class="btn btn-ghost" data-open="m-res">${cita.confirmada ? 'Registrar resultado' : 'Corregir resultado'}</button></c:if>
       <c:if test="${cita.confirmada}">
         <c:choose>
-          <c:when test="${empty disponibles}"><button class="btn btn-outline" data-toast="No hay barberos disponibles en este horario">Reasignar barbero</button></c:when>
+          <c:when test="${empty disponibles}"><button class="btn btn-outline" type="button" aria-disabled="true" data-toast="No hay barberos disponibles en este horario">Reasignar barbero</button></c:when>
           <c:otherwise><button class="btn btn-outline" data-open="m-reas">Reasignar barbero</button></c:otherwise>
         </c:choose>
         <button class="btn btn-danger" data-open="m-canc">Cancelar cita</button>

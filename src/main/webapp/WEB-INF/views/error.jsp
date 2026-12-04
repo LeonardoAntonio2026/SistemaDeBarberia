@@ -1,4 +1,4 @@
-<c:set var="codigo" value="${requestScope['javax.servlet.error.status_code']}"/>
+<c:set var="codigo" value="${requestScope['jakarta.servlet.error.status_code']}"/>
 <c:set var="titulo" value="Algo salió mal"/>
 <%@ include file="/WEB-INF/views/layout/header.jspf" %>
 <a href="${ctx}/" class="back-link"><ui:icon n="left"/> Ir al inicio</a>

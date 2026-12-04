@@ -26,21 +26,34 @@
     const icon = { success: I.check, error: I.x, warning: I.alert, info: I.info }[type] || I.info;
     const el = document.createElement('div');
     el.className = `toast toast-${type}`;
-    el.setAttribute('role', 'status');
-    el.innerHTML = `<span class="toast-ic">${icon}</span><span>${esc(msg)}</span>`;
+    // Los errores se anuncian de inmediato a lectores de pantalla; el resto, con cortesia
+    el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    el.innerHTML = `<span class="toast-ic">${icon}</span><span>${esc(msg)}</span><button type="button" class="toast-close" aria-label="Cerrar aviso">${I.x}</button>`;
     box.appendChild(el);
     requestAnimationFrame(() => el.classList.add('in'));
-    setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 250); }, ms);
+    const quitar = () => { el.classList.remove('in'); setTimeout(() => el.remove(), 250); };
+    // Los errores duran mas para dar tiempo a leerlos
+    let t = setTimeout(quitar, type === 'error' ? Math.max(ms, 7000) : ms);
+    el.addEventListener('click', quitar);
+    el.addEventListener('mouseenter', () => clearTimeout(t));
+    el.addEventListener('mouseleave', () => { t = setTimeout(quitar, 2500); });
   }
   $$('#flash, #flash2').forEach((f) => toast(f.dataset.texto, f.dataset.tipo, 4500));
 
   /* ---------------- Modales ---------------- */
-  function abrir(w) {
+  function abrir(w, origen) {
+    w._origen = origen || document.activeElement;
     w.hidden = false;
     requestAnimationFrame(() => w.classList.add('in'));
     setTimeout(() => ($('input:not([type=hidden]):not([disabled]),select,textarea', w) || $('button', w))?.focus(), 50);
   }
-  function cerrar(w) { w.classList.remove('in'); setTimeout(() => { w.hidden = true; if (w.dataset.temporal) w.remove(); }, 180); }
+  function cerrar(w) {
+    w.classList.remove('in');
+    setTimeout(() => { w.hidden = true; if (w.dataset.temporal) w.remove(); }, 180);
+    // Regresa el foco a donde estaba el usuario antes de abrir el modal
+    if (w._origen && document.contains(w._origen)) w._origen.focus();
+  }
+  const enfocables = (r) => $$('a[href],button:not([disabled]),input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled])', r).filter((el) => el.offsetParent !== null);
   $$('.modal-wrap[data-auto-open]').forEach(abrir);
 
   /** Dialogo de confirmacion con el estilo del prototipo (UI.confirmDialog). */
@@ -62,11 +75,20 @@
     });
   }
 
+  /* ---------------- Menu movil ---------------- */
+  function menu(abierto) {
+    $('#tbNav')?.classList.toggle('open', abierto);
+    const b = $('[data-act=menu]');
+    if (b) { b.setAttribute('aria-expanded', String(abierto)); b.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú'); }
+  }
+  $$('.tb-nav a.active').forEach((a) => a.setAttribute('aria-current', 'page'));
+
   /* ---------------- Clicks globales ---------------- */
   document.addEventListener('click', (e) => {
     const act = e.target.closest('[data-act]');
     if (act && act.dataset.act === 'theme') applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
-    if (act && act.dataset.act === 'menu') $('#tbNav')?.classList.toggle('open');
+    if (act && act.dataset.act === 'menu') menu(!$('#tbNav')?.classList.contains('open'));
+    else if ($('#tbNav.open') && (!e.target.closest('#tbNav') || e.target.closest('#tbNav a'))) menu(false);
 
     const abre = e.target.closest('[data-open]');
     if (abre) {
@@ -80,7 +102,7 @@
           if ('value' in el && el.tagName !== 'BUTTON') el.value = a.value; else el.textContent = a.value;
         }
         $$('.field.has-error', w).forEach((f) => { f.classList.remove('has-error'); const er = $('.field-err', f); if (er) er.textContent = ''; });
-        abrir(w);
+        abrir(w, abre);
       }
     }
     const wrap = e.target.closest('.modal-wrap');
@@ -90,26 +112,50 @@
     if (t) { e.preventDefault(); toast(t.dataset.toast, t.dataset.toastTipo || 'warning'); }
 
     const href = e.target.closest('[data-href]');
-    if (href && !e.target.closest('a, form') ) location.href = href.dataset.href;
+    if (href && !e.target.closest('a, form')) {
+      // Ctrl/Cmd + clic abre en otra pestana, como un enlace normal
+      if (e.ctrlKey || e.metaKey) window.open(href.dataset.href, '_blank'); else location.href = href.dataset.href;
+    }
 
     // Mostrar / ocultar contrasena
     const eye = e.target.closest('[data-eye]');
     if (eye) {
       const inp = eye.parentElement.querySelector('input');
       inp.type = inp.type === 'password' ? 'text' : 'password';
-      eye.innerHTML = inp.type === 'password' ? I.eye : I.eyeOff;
+      const oculta = inp.type === 'password';
+      eye.innerHTML = oculta ? I.eye : I.eyeOff;
+      eye.setAttribute('aria-label', oculta ? 'Mostrar contraseña' : 'Ocultar contraseña');
+      eye.setAttribute('aria-pressed', String(!oculta));
     }
 
     // Seleccion de horario (agendar): marca el boton y habilita "Continuar"
     const slot = e.target.closest('[data-h]');
     if (slot) {
-      $$('.slot.on').forEach((s) => s.classList.remove('on'));
+      $$('.slot.on').forEach((s) => { s.classList.remove('on'); s.setAttribute('aria-pressed', 'false'); });
       slot.classList.add('on');
+      slot.setAttribute('aria-pressed', 'true');
       const h = $('#horaSel'); if (h) h.value = slot.dataset.h;
-      const c = $('#cont'); if (c) c.disabled = false;
+      const c = $('#cont'); if (c) { c.disabled = false; c.textContent = `Continuar con las ${slot.dataset.h}`; }
+      const ay = $('#contAyuda'); if (ay) ay.hidden = true;
     }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $$('.modal-wrap.in').forEach(cerrar); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if ($('#tbNav.open')) { menu(false); $('[data-act=menu]')?.focus(); }
+      // Cierra solo el modal de arriba; uno temporal (confirmacion) responde como "Volver"
+      const w = $$('.modal-wrap.in').pop();
+      if (w) { if (w.dataset.temporal) $('[data-r="0"]', w)?.click(); else cerrar(w); }
+    }
+    if (e.key === 'Tab') {
+      const w = $$('.modal-wrap.in').pop();
+      if (!w) return;
+      const els = enfocables(w);
+      if (!els.length) return;
+      const ini = els[0], fin = els[els.length - 1];
+      if (e.shiftKey && (document.activeElement === ini || !w.contains(document.activeElement))) { e.preventDefault(); fin.focus(); }
+      else if (!e.shiftKey && (document.activeElement === fin || !w.contains(document.activeElement))) { e.preventDefault(); ini.focus(); }
+    }
+  });
 
   /* ---------------- Formularios ---------------- */
   document.addEventListener('submit', async (e) => {
@@ -137,7 +183,7 @@
   document.addEventListener('input', (e) => {
     if (e.target.matches('[data-digits]')) e.target.value = e.target.value.replace(/\D+/g, '').slice(0, Number(e.target.dataset.digits) || 20);
     const f = e.target.closest('.field.has-error');
-    if (f) { f.classList.remove('has-error'); const er = $('.field-err', f); if (er) er.textContent = ''; }
+    if (f) { f.classList.remove('has-error'); const er = $('.field-err', f); if (er) er.textContent = ''; e.target.removeAttribute('aria-invalid'); }
   });
 
   // Filtros que se aplican solos (evita consultas repetidas con una pausa al escribir)
@@ -156,4 +202,54 @@
 
   // Ir a una seccion de la pagina de inicio (#servicios, #barberos...)
   if (location.hash.length > 1) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+  /* ---------------- Errores de formulario ---------------- */
+  // Liga cada mensaje de error con su campo (lectores de pantalla) y lleva el foco al primero
+  $$('.field.has-error').forEach((f, i) => {
+    const inp = $('input:not([type=hidden]),select,textarea', f);
+    const er = $('.field-err', f);
+    if (!inp) return;
+    inp.setAttribute('aria-invalid', 'true');
+    if (er) { er.id = er.id || `err-${inp.id || i}`; inp.setAttribute('aria-describedby', er.id); }
+  });
+  const primerError = $('.field.has-error input:not([type=hidden]), .field.has-error select, .field.has-error textarea');
+  if (primerError) setTimeout(() => primerError.focus(), 80);
+
+  // Confirmar contrasena: avisa en cuanto no coinciden (el servidor vuelve a validar)
+  [['pwd', 'pwdconf'], ['nueva', 'confirmar']].forEach(([a, b]) => {
+    const p1 = document.getElementById(a), p2 = document.getElementById(b);
+    if (!p1 || !p2 || p2.type !== 'password') return;
+    const campo = p2.closest('.field');
+    let aviso = $('.field-err', campo);
+    const revisar = () => {
+      if (!p2.value) return;
+      const mal = p1.value !== p2.value;
+      if (mal && !aviso) { aviso = document.createElement('small'); aviso.className = 'field-err'; aviso.id = `err-${b}`; campo.appendChild(aviso); }
+      if (aviso) aviso.textContent = mal ? 'Las contraseñas no coinciden.' : '';
+      campo.classList.toggle('has-error', mal);
+      if (mal) { p2.setAttribute('aria-invalid', 'true'); p2.setAttribute('aria-describedby', aviso.id); } else p2.removeAttribute('aria-invalid');
+    };
+    p2.addEventListener('blur', revisar);
+    p1.addEventListener('change', revisar);
+  });
+
+  /* ---------------- Agendar: llevar al siguiente paso ---------------- */
+  // Tras elegir servicio o dia la pagina se recarga; en pantallas angostas el siguiente paso
+  // queda abajo, asi que se desplaza hasta el y le pasa el foco.
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('a.svc-opt')) try { sessionStorage.setItem('nogal_paso', 'dia'); } catch (er) { /* sin almacenamiento */ }
+  });
+  if ($('#paso-horario') && !primerError) {
+    let pedido = null;
+    try { pedido = sessionStorage.getItem('nogal_paso'); sessionStorage.removeItem('nogal_paso'); } catch (e) { /* sin almacenamiento */ }
+    const paso = new URLSearchParams(location.search).has('fecha') ? $('#paso-horario') : pedido === 'dia' ? $('#paso-dia') : null;
+    if (paso) {
+      paso.focus({ preventScroll: true });
+      // Se espera a que carguen fuentes e imagenes para que la posicion sea la definitiva
+      const ir = () => setTimeout(() => {
+        const r = paso.getBoundingClientRect();
+        if (r.top < 0 || r.top > window.innerHeight * 0.6) paso.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+      if (document.readyState === 'complete') ir(); else window.addEventListener('load', ir, { once: true });
+    }
+  }
 })();

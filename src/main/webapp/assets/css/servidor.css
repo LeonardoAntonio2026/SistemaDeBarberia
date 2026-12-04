@@ -21,3 +21,28 @@ a.tab.on { color: var(--primary); }
 [data-theme='dark'] .theme-ic-moon { display: inline; }
 [data-theme='dark'] .theme-ic-sun { display: none; }
 .banner .conf-list a { color: inherit; }
+
+/* ---------- Usabilidad y accesibilidad ---------- */
+/* Enlace para saltar la navegacion con teclado */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 200; background: var(--primary); color: #fff; padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 600; text-decoration: none; transition: top .15s; }
+.skip-link:focus { top: 12px; }
+#contenido:focus { outline: none; }
+/* Foco visible y consistente para quien navega con teclado */
+a:focus-visible, button:focus-visible, .slot:focus-visible, .day:focus-visible, .svc-opt:focus-visible, label.chk:focus-within, .switch:focus-within, [tabindex]:not([tabindex='-1']):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.bk-col:focus, .bk-col:focus-visible { outline: none; }
+.bk-col { scroll-margin-top: 90px; }
+/* Acciones que no se pueden usar ahora: se ven deshabilitadas pero explican por que al pulsarlas */
+.btn[aria-disabled='true'] { opacity: .5; cursor: not-allowed; }
+.btn[aria-disabled='true']:hover { filter: none; }
+.btn-primary[aria-disabled='true']:hover { background: var(--primary); }
+/* Campo con error: borde rojo tambien al enfocarlo */
+.field.has-error input:focus, .field.has-error select:focus, .field.has-error textarea:focus { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-50); }
+/* Toasts: se pueden cerrar con un clic */
+.toast { cursor: pointer; }
+.toast-close { margin-left: auto; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; padding: 0 0 0 6px; display: grid; }
+/* Elegir horario: el boton muestra lo elegido */
+#contAyuda { margin: 8px 0 0; }
+#contAyuda[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

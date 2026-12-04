@@ -1,6 +1,6 @@
 package mx.edu.utez.barberia.util;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.YearMonth;

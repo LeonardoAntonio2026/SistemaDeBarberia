@@ -7,7 +7,7 @@
   <c:if test="${repro}"><p class="muted">Cita actual: <b><c:out value="${cita.servicioNombre}"/></b> · ${cita.fechaCorta} · ${cita.horaTexto}</p></c:if>
 </div>
 <div class="booking">
-  <div class="card bk-col"><div class="step-lbl"><span>1</span>Servicio</div>
+  <section class="card bk-col" id="paso-servicio" tabindex="-1" aria-labelledby="lbl-servicio"><div class="step-lbl" id="lbl-servicio"><span>1</span>Servicio</div>
     <c:choose>
       <c:when test="${empty servicios}"><div class="placeholder">Por ahora no hay servicios disponibles.</div></c:when>
       <c:otherwise>
@@ -17,16 +17,16 @@
               <button class="svc-opt ${s.id == servicio.id ? 'on' : ''}" disabled><span><b><c:out value="${s.nombre}"/></b><small>${s.duracionMin} min</small></span><span class="price">${s.precioTexto}</span></button>
             </c:when>
             <c:otherwise>
-              <a class="svc-opt ${s.id == servicio.id ? 'on' : ''}" href="?servicio=${s.id}&mes=${mes}"><span><b><c:out value="${s.nombre}"/></b><small>${s.duracionMin} min</small></span><span class="price">${s.precioTexto}</span></a>
+              <a class="svc-opt ${s.id == servicio.id ? 'on' : ''}" href="?servicio=${s.id}&mes=${mes}" ${s.id == servicio.id ? 'aria-current="true"' : ''}><span><b><c:out value="${s.nombre}"/></b><small>${s.duracionMin} min</small></span><span class="price">${s.precioTexto}</span></a>
             </c:otherwise>
           </c:choose>
         </c:forEach>
         <c:if test="${repro}"><p class="sm muted">Al reprogramar se conserva el mismo servicio.</p></c:if>
       </c:otherwise>
     </c:choose>
-  </div>
+  </section>
 
-  <div class="card bk-col"><div class="step-lbl"><span>2</span>Día</div>
+  <section class="card bk-col" id="paso-dia" tabindex="-1" aria-labelledby="lbl-dia"><div class="step-lbl" id="lbl-dia"><span>2</span>Día</div>
     <c:choose>
       <c:when test="${empty servicio}"><div class="placeholder">Primero elige un servicio.</div></c:when>
       <c:otherwise>
@@ -46,7 +46,7 @@
           <c:forEach items="${celdas}" var="d">
             <c:choose>
               <c:when test="${empty d}"><span></span></c:when>
-              <c:when test="${d.disponible}"><a class="day av ${d.seleccionado ? 'on' : ''} ${d.hoy ? 'today' : ''}" href="?${base}&mes=${mes}&fecha=${d.iso}" aria-label="${d.etiqueta}">${d.numero}<i></i></a></c:when>
+              <c:when test="${d.disponible}"><a class="day av ${d.seleccionado ? 'on' : ''} ${d.hoy ? 'today' : ''}" href="?${base}&mes=${mes}&fecha=${d.iso}" aria-label="${d.etiqueta}" ${d.seleccionado ? 'aria-current="date"' : ''}>${d.numero}<i></i></a></c:when>
               <c:otherwise><button class="day ${d.hoy ? 'today' : ''}" disabled aria-label="${d.etiqueta}">${d.numero}</button></c:otherwise>
             </c:choose>
           </c:forEach>
@@ -55,16 +55,16 @@
         <c:if test="${diasDisponibles == 0}"><p class="sm muted center">No hay horarios disponibles este mes.</p></c:if>
       </c:otherwise>
     </c:choose>
-  </div>
+  </section>
 
-  <div class="card bk-col"><div class="step-lbl"><span>3</span>Horario</div>
+  <section class="card bk-col" id="paso-horario" tabindex="-1" aria-labelledby="lbl-horario"><div class="step-lbl" id="lbl-horario"><span>3</span>Horario</div>
     <c:choose>
       <c:when test="${empty fecha}"><div class="placeholder">${empty servicio ? 'Primero elige un servicio.' : 'Elige un día del calendario.'}</div></c:when>
       <c:when test="${empty horas}"><p class="sm muted">${fechaTexto}</p><div class="placeholder">Ya no hay horarios libres este día.</div></c:when>
       <c:otherwise>
         <p class="sm muted">${fechaTexto}</p>
-        <div class="slots">
-          <c:forEach items="${horas}" var="h"><button type="button" class="slot" data-h="${h}">${h}</button></c:forEach>
+        <div class="slots" role="group" aria-label="Horarios disponibles">
+          <c:forEach items="${horas}" var="h"><button type="button" class="slot" data-h="${h}" aria-pressed="false">${h}</button></c:forEach>
         </div>
         <form method="post" action="${ctx}/cliente/agendar" data-sin-carga>
           <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
@@ -76,9 +76,10 @@
             <c:otherwise><input type="hidden" name="servicio" value="${servicio.id}"></c:otherwise>
           </c:choose>
           <button class="btn btn-primary btn-block" id="cont" type="submit" disabled data-off>Continuar</button>
+          <p class="sm muted center" id="contAyuda">Elige un horario para continuar.</p>
         </form>
       </c:otherwise>
     </c:choose>
-  </div>
+  </section>
 </div>
 <%@ include file="/WEB-INF/views/layout/footer.jspf" %>

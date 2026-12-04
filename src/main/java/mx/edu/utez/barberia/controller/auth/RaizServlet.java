@@ -4,11 +4,11 @@ import mx.edu.utez.barberia.controller.BaseServlet;
 import mx.edu.utez.barberia.filter.AuthFilter;
 import mx.edu.utez.barberia.model.Usuario;
 
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
 /** Al abrir la aplicacion: sin sesion -> Inicio de sesion (RF-02); con sesion -> pantalla de su rol. */

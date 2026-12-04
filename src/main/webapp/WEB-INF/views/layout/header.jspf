@@ -1,7 +1,7 @@
 <%-- Encabezado comun (equivale a UI.shell / authLayout del prototipo).
      Una pagina de acceso pone antes: c:set var="modoAuth" value="${true}" --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<c:set var="ruta" value="${requestScope['javax.servlet.forward.servlet_path']}"/>
+<c:set var="ruta" value="${requestScope['jakarta.servlet.forward.servlet_path']}"/>
 <c:set var="yo" value="${sessionScope.usuario}"/>
 <c:set var="anio" value="<%= java.time.Year.now().getValue() %>"/>
 <!DOCTYPE html>
@@ -19,6 +19,7 @@
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('nogal_theme') || 'light'; } catch (e) { }</script>
 </head>
 <body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 <c:choose>
 <c:when test="${modoAuth}">
 <div class="auth">
@@ -27,7 +28,7 @@
     <h2 class="auth-tag">Tu próximo corte, a un clic.</h2>
     <small class="auth-foot">© ${anio} Barbería · Sistema gestor de citas</small>
   </aside>
-  <section class="auth-main">
+  <section class="auth-main" id="contenido" tabindex="-1">
     <img src="${ctx}/assets/img/logo.png" alt="" class="auth-logo-sm">
     <div class="card auth-card">
 </c:when>
@@ -38,10 +39,10 @@
     <div class="tb-left">
       <a href="${ctx}${empty yo ? '/inicio' : '/'}" class="tb-logo"><img src="${ctx}/assets/img/logo.png" alt="Barbería Nogal"></a>
       <c:if test="${rol eq 'BARBERO' or rol eq 'ADMIN'}">
-        <button class="icon-btn" data-act="theme" title="Cambiar tema"><span class="theme-ic-sun"><ui:icon n="sun"/></span><span class="theme-ic-moon"><ui:icon n="moon"/></span></button>
+        <button class="icon-btn" data-act="theme" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro"><span class="theme-ic-sun"><ui:icon n="sun"/></span><span class="theme-ic-moon"><ui:icon n="moon"/></span></button>
       </c:if>
     </div>
-    <nav class="tb-nav" id="tbNav">
+    <nav class="tb-nav" id="tbNav" aria-label="Navegación principal">
       <c:choose>
         <c:when test="${rol eq 'ADMIN'}">
           <a href="${ctx}/admin/citas" class="${fn:startsWith(ruta, '/admin/citas') ? 'active' : ''}">Citas</a>
@@ -72,9 +73,10 @@
         </c:when>
         <c:when test="${rol eq 'CLIENTE'}">
           <a class="btn btn-primary btn-sm" href="${ctx}/cliente/agendar">Agendar cita</a>
+          <a class="who" href="${ctx}/perfil" title="Mi cuenta" aria-label="Mi cuenta"><span class="avatar"><c:out value="${yo.iniciales}"/></span></a>
           <form method="post" action="${ctx}/logout" class="inline-form" data-sin-carga>
             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
-            <button class="icon-btn" title="Cerrar sesión"><ui:icon n="logout"/></button>
+            <button class="icon-btn" title="Cerrar sesión" aria-label="Cerrar sesión"><ui:icon n="logout"/></button>
           </form>
         </c:when>
         <c:otherwise>
@@ -82,15 +84,15 @@
           <span class="vsep"></span>
           <form method="post" action="${ctx}/logout" class="inline-form" data-sin-carga>
             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
-            <button class="link-btn"><ui:icon n="logout"/><span class="hide-sm">Salir</span></button>
+            <button class="link-btn" aria-label="Cerrar sesión"><ui:icon n="logout"/><span class="hide-sm">Salir</span></button>
           </form>
         </c:otherwise>
       </c:choose>
-      <button class="icon-btn show-sm" data-act="menu" title="Menú"><ui:icon n="menu"/></button>
+      <button class="icon-btn show-sm" type="button" data-act="menu" title="Menú" aria-label="Abrir menú" aria-controls="tbNav" aria-expanded="false"><ui:icon n="menu"/></button>
     </div>
   </div>
 </header>
-<main class="page">
+<main class="page" id="contenido" tabindex="-1">
 <c:if test="${not empty sessionScope.flash and not empty sessionScope.flash.detalles}">
   <div class="banner orange" style="margin:0 0 16px"><b><c:out value="${sessionScope.flash.texto}"/></b>
     <ul class="conf-list">

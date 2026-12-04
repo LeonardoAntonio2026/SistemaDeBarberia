@@ -2,7 +2,7 @@ package mx.edu.utez.barberia.util;
 
 import mx.edu.utez.barberia.model.Cita;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
